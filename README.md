@@ -143,6 +143,26 @@ running it:
 - the editor then reports a **corrupt installation** — that is the patch, not damage
 - **every editor update undoes it**, so the command has to be run again
 
+Both the blur and the transparency are tunable, from coarse to fine:
+
+| setting | what it does |
+|---|---|
+| `vscode_vibrancy.type` | the effect itself: `acrylic` (strong blur), `mica` (wallpaper tint, almost no blur), `tabbed`, `transparent` (see-through, no blur), `auto` |
+| `vscode_vibrancy.opacity` | how much shows through: `0` most transparent → `1` opaque, `-1` lets the effect decide |
+| `vscode_vibrancy.backgroundOverride` | color the blur is tinted with — set to `#273030` so it stays in palette instead of grey |
+| `vscode_vibrancy.theme` | which areas get the treatment: `Default Dark` (everything), `Dark (Only Subbar)` (sidebar and panels only, editor stays solid), `Dark (Exclude Tab Line)` |
+| `workbench.colorCustomizations` | per-area alpha, the finest control: `…00` fully transparent, `…cc` ~80%, `…e6` ~90% |
+
+```powershell
+.\scripts\install-vscode-theme.ps1 -Vibrancy -VibrancyType mica -VibrancyOpacity 0.4
+```
+
+Watch out for one thing after enabling it: the extension writes a
+`workbench.colorCustomizations` block using `#1e1e1e` backgrounds, which
+overrides the theme's own colors and leaves the editor grey. The installer
+rewrites those to `#273030`, keeping the alphas — same translucency, palette
+intact.
+
 `Disable Vibrancy` reverts it. The alternative without any patching is
 [GlassIt](https://open-vsx.org/extension/s-nlf-fh/glassit), which sets a window
 alpha instead: no warnings, but it fades the text along with the background and

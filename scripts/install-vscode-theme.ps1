@@ -7,7 +7,13 @@
 param(
     [switch]$Uninstall,
     # also install the acrylic-transparency extension and write its settings
-    [switch]$Vibrancy
+    [switch]$Vibrancy,
+    # blur effect: acrylic (strong blur), mica (wallpaper tint, barely any blur),
+    # tabbed, transparent (no blur at all), auto
+    [ValidateSet('acrylic', 'mica', 'tabbed', 'transparent', 'under-window', 'auto')]
+    [string]$VibrancyType = 'acrylic',
+    # 0 = most see-through, 1 = opaque, -1 = let the effect decide
+    [double]$VibrancyOpacity = 0.2
 )
 $ErrorActionPreference = 'Stop'
 
@@ -68,13 +74,25 @@ if ($Vibrancy -and -not $Uninstall) {
         # merge into settings.json instead of overwriting it
         $sfile = Join-Path $userDirs[$c.Key] 'settings.json'
         $json = if (Test-Path $sfile) { Get-Content $sfile -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
-        @{
-            'vscode_vibrancy.type'    = 'acrylic'
-            'vscode_vibrancy.opacity' = -1
-            'vscode_vibrancy.theme'   = 'Default Dark'
-            'window.titleBarStyle'    = 'custom'   # a native title bar stays opaque
-        }.GetEnumerator() | ForEach-Object {
-            $json | Add-Member -NotePropertyName $_.Key -NotePropertyValue $_.Value -Force
+        $vals = @{
+            'vscode_vibrancy.type'               = $VibrancyType
+            'vscode_vibrancy.opacity'            = $VibrancyOpacity
+            'vscode_vibrancy.theme'              = 'Default Dark'
+            'vscode_vibrancy.backgroundOverride' = '#273030'  # tint the blur with the palette
+            'window.titleBarStyle'               = 'custom'   # a native title bar stays opaque
+        }
+        foreach ($k in $vals.Keys) {
+            $json | Add-Member -NotePropertyName $k -NotePropertyValue $vals[$k] -Force
+        }
+
+        # Enabling vibrancy writes a workbench.colorCustomizations block with
+        # #1e1e1e backgrounds, which overrides the theme's own colors - the
+        # editor ends up grey instead of the palette. Keep its alphas, swap the
+        # base color.
+        if ($json.'workbench.colorCustomizations') {
+            foreach ($p in $json.'workbench.colorCustomizations'.PSObject.Properties) {
+                if ($p.Value -is [string]) { $p.Value = $p.Value -replace '(?i)#1e1e1e', '#273030' }
+            }
         }
         New-Item $userDirs[$c.Key] -ItemType Directory -Force | Out-Null
         $json | ConvertTo-Json -Depth 10 | Set-Content $sfile -Encoding UTF8
