@@ -38,6 +38,10 @@ list and nav pane are DirectUI and stay as Windows draws them:
 Mosaicked regions are recent-file names and network share addresses, not part
 of the theme.
 
+Editor, same palette:
+
+![vscode](docs/vscode.jpg)
+
 Everything here is scripts that write settings — no forked mods, no patched
 binaries checked in. The only file that gets modified in place is the Zebar
 pack's compiled bundle, and that one keeps a `.orig` next to it.
@@ -49,6 +53,7 @@ pack's compiled bundle, and that one keeps a `.orig` next to it.
 | start menu, notification center, explorer | `scripts/windhawk-shell-style.ps1` |
 | font | `scripts/install-font.ps1` (Cascadia Mono, machine-wide) |
 | CPU temperature | `scripts/cpu-temp.ps1`, called by the bar through `shellExec` |
+| editor | `vscode/gruvvy-watermelon/`, installed by `scripts/install-vscode-theme.ps1` |
 
 ## Requirements
 
@@ -91,6 +96,36 @@ Each script takes parameters instead of needing edits:
 ```
 
 `zebar-gruvvy-patch.ps1 -Revert` restores the pack from its `.orig` files.
+
+## Editor theme
+
+`vscode/gruvvy-watermelon/` is a plain color-theme extension — no build step, no
+marketplace. It reuses the exact hexes the shell uses, so the editor sits in the
+same palette as the bars around it:
+
+| role | color | where else it shows up |
+|---|---|---|
+| editor background | `#273030` | bar and pill background |
+| sidebar / activity bar | `#1F2727` | — (one step darker, for separation) |
+| raised surface, widgets | `#31413D` | hover state on the taskbar pills |
+| selection | `#33564E` | active taskbar pill |
+| accent, cursor, links | `#4FB094` | start chip, workspace pill |
+| strings | `#80E5B3` | mint, clock icon in the bar |
+| keywords, tags | `#DD5A8E` | raspberry, CPU icon and tray chevron |
+| types, attributes | `#E5C76B` | the temperature icon |
+| functions | `#C7B2FF` | lavender, keyboard layout and network line |
+| numbers, constants | `#EEA48D` | peach, volume icon |
+| errors | `#FF647D` | cherry, notification badge |
+| comments, dim text | `#5C7F76` | muted |
+
+```powershell
+.\scripts\install-vscode-theme.ps1              # VS Code, VSCodium, Insiders, Cursor
+.\scripts\install-vscode-theme.ps1 -Uninstall
+```
+
+It copies the folder straight into the editor's extensions directory, so any
+editor of the family that's installed picks it up. Then restart the editor and
+pick it with `Ctrl+K Ctrl+T`.
 
 ## Windows theme underneath
 
