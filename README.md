@@ -154,8 +154,19 @@ Both the blur and the transparency are tunable, from coarse to fine:
 | `workbench.colorCustomizations` | per-area alpha, the finest control: `…00` fully transparent, `…cc` ~80%, `…e6` ~90% |
 
 ```powershell
-.\scripts\install-vscode-theme.ps1 -Vibrancy -VibrancyType mica -VibrancyOpacity 0.4
+.\scripts\install-vscode-theme.ps1 -Vibrancy                          # tabby-like, no blur
+.\scripts\install-vscode-theme.ps1 -Vibrancy -VibrancyType acrylic    # add blur
+.\scripts\install-vscode-theme.ps1 -Vibrancy -SurfaceOpacity 0.8      # more see-through
 ```
+
+The default matches the terminal on this machine rather than guessing: Tabby's
+config is `appearance.opacity: 0.92` with no vibrancy, i.e. a 92% opaque window
+and no blur at all. So the installer defaults to `type: transparent` and writes
+`#273030` + alpha `EB` (= 0.92) on the editor surfaces.
+
+One difference is worth knowing: Tabby fades the whole window, text included,
+because it sets the window's opacity. Here only the backgrounds carry alpha, so
+the text stays fully solid — same amount of see-through, better contrast.
 
 Watch out for one thing after enabling it: the extension writes a
 `workbench.colorCustomizations` block using `#1e1e1e` backgrounds, which

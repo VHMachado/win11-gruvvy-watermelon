@@ -13,7 +13,10 @@ param(
     [ValidateSet('acrylic', 'mica', 'tabbed', 'transparent', 'under-window', 'auto')]
     [string]$VibrancyType = 'acrylic',
     # 0 = most see-through, 1 = opaque, -1 = let the effect decide
-    [double]$VibrancyOpacity = 0.2
+    [double]$VibrancyOpacity = -1,
+    # how opaque the editor surfaces are. 0.92 is what Tabby uses, which is the
+    # look this was matched against - subtle, still fully readable
+    [double]$SurfaceOpacity = 0.92
 )
 $ErrorActionPreference = 'Stop'
 
@@ -85,15 +88,29 @@ if ($Vibrancy -and -not $Uninstall) {
             $json | Add-Member -NotePropertyName $k -NotePropertyValue $vals[$k] -Force
         }
 
-        # Enabling vibrancy writes a workbench.colorCustomizations block with
-        # #1e1e1e backgrounds, which overrides the theme's own colors - the
-        # editor ends up grey instead of the palette. Keep its alphas, swap the
-        # base color.
-        if ($json.'workbench.colorCustomizations') {
-            foreach ($p in $json.'workbench.colorCustomizations'.PSObject.Properties) {
-                if ($p.Value -is [string]) { $p.Value = $p.Value -replace '(?i)#1e1e1e', '#273030' }
-            }
-        }
+        # Enabling vibrancy writes a workbench.colorCustomizations block using
+        # #1e1e1e, which overrides the theme's colors and leaves the editor
+        # grey. Rewrite the whole block on the palette base, with the alpha
+        # derived from -SurfaceOpacity. Popups get a denser alpha so they stay
+        # readable over anything behind the window.
+        $a  = '{0:X2}' -f [int][math]::Round(255 * $SurfaceOpacity)
+        $a2 = '{0:X2}' -f [int][math]::Round(255 * [math]::Min(1, $SurfaceOpacity + 0.05))
+        $surfaces = @{}
+        foreach ($k in 'editor.background', 'editorStickyScroll.background', 'editorStickyScrollGutter.background',
+                       'editorPane.background', 'editorGutter.background', 'breadcrumb.background',
+                       'sideBar.background', 'sideBarTitle.background', 'sideBarStickyScroll.background',
+                       'activityBar.background', 'panel.background', 'panelStickyScroll.background',
+                       'tab.activeBackground', 'tab.inactiveBackground', 'tab.unfocusedActiveBackground',
+                       'tab.unfocusedInactiveBackground', 'editorGroupHeader.tabsBackground',
+                       'editorGroupHeader.noTabsBackground') { $surfaces[$k] = "#273030$a" }
+        foreach ($k in 'editorWidget.background', 'editorHoverWidget.background', 'editorSuggestWidget.background',
+                       'inlineChat.background', 'notifications.background', 'notificationCenterHeader.background',
+                       'menu.background', 'quickInput.background') { $surfaces[$k] = "#273030$a2" }
+        $surfaces['terminal.background'] = '#00000000'   # inherit the editor's
+
+        $cc = if ($json.'workbench.colorCustomizations') { $json.'workbench.colorCustomizations' } else { [pscustomobject]@{} }
+        foreach ($k in $surfaces.Keys) { $cc | Add-Member -NotePropertyName $k -NotePropertyValue $surfaces[$k] -Force }
+        $json | Add-Member -NotePropertyName 'workbench.colorCustomizations' -NotePropertyValue $cc -Force
         New-Item $userDirs[$c.Key] -ItemType Directory -Force | Out-Null
         $json | ConvertTo-Json -Depth 10 | Set-Content $sfile -Encoding UTF8
         Write-Output "$($c.Key): vibrancy installed + configured"
