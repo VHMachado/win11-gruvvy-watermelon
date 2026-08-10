@@ -4,7 +4,11 @@
 #
 #   .\install-vscode-theme.ps1
 #   .\install-vscode-theme.ps1 -Uninstall
-param([switch]$Uninstall)
+param(
+    [switch]$Uninstall,
+    # also install the acrylic-transparency extension and write its settings
+    [switch]$Vibrancy
+)
 $ErrorActionPreference = 'Stop'
 
 $src = Join-Path (Split-Path $PSScriptRoot -Parent) 'vscode\gruvvy-watermelon'
@@ -42,6 +46,46 @@ foreach ($t in $targets.GetEnumerator()) {
 }
 
 if (-not $found) { throw 'nenhum editor da família VS Code encontrado' }
+
+if ($Vibrancy -and -not $Uninstall) {
+    # Chromium paints an opaque background, so transparency needs an extension
+    # that patches the app shell. This one gives the same look as the terminal:
+    # blurred background, solid text.
+    $clis = @{
+        'VS Code'  = "$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd"
+        'VSCodium' = "$env:LOCALAPPDATA\Programs\VSCodium\bin\codium.cmd"
+        'Cursor'   = "$env:LOCALAPPDATA\Programs\cursor\resources\app\bin\cursor.cmd"
+    }
+    $userDirs = @{
+        'VS Code'  = "$env:APPDATA\Code\User"
+        'VSCodium' = "$env:APPDATA\VSCodium\User"
+        'Cursor'   = "$env:APPDATA\Cursor\User"
+    }
+    foreach ($c in $clis.GetEnumerator()) {
+        if (-not (Test-Path $c.Value)) { continue }
+        & $c.Value --install-extension illixion.vscode-vibrancy-continued | Out-Null
+
+        # merge into settings.json instead of overwriting it
+        $sfile = Join-Path $userDirs[$c.Key] 'settings.json'
+        $json = if (Test-Path $sfile) { Get-Content $sfile -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
+        @{
+            'vscode_vibrancy.type'    = 'acrylic'
+            'vscode_vibrancy.opacity' = -1
+            'vscode_vibrancy.theme'   = 'Default Dark'
+            'window.titleBarStyle'    = 'custom'   # a native title bar stays opaque
+        }.GetEnumerator() | ForEach-Object {
+            $json | Add-Member -NotePropertyName $_.Key -NotePropertyValue $_.Value -Force
+        }
+        New-Item $userDirs[$c.Key] -ItemType Directory -Force | Out-Null
+        $json | ConvertTo-Json -Depth 10 | Set-Content $sfile -Encoding UTF8
+        Write-Output "$($c.Key): vibrancy installed + configured"
+    }
+    Write-Output ''
+    Write-Output 'Vibrancy patches the app itself, so it needs one manual step:'
+    Write-Output '  Ctrl+Shift+P -> "Enable Vibrancy"   (and again after every editor update)'
+    Write-Output 'The editor will warn about a corrupt installation afterwards - that is the patch.'
+}
+
 if (-not $Uninstall) {
     Write-Output ''
     Write-Output 'Restart the editor, then: Ctrl+K Ctrl+T -> "Gruvvy Watermelon"'

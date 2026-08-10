@@ -120,12 +120,33 @@ same palette as the bars around it:
 
 ```powershell
 .\scripts\install-vscode-theme.ps1              # VS Code, VSCodium, Insiders, Cursor
+.\scripts\install-vscode-theme.ps1 -Vibrancy    # + acrylic transparency
 .\scripts\install-vscode-theme.ps1 -Uninstall
 ```
 
 It copies the folder straight into the editor's extensions directory, so any
 editor of the family that's installed picks it up. Then restart the editor and
 pick it with `Ctrl+K Ctrl+T`.
+
+### Transparency
+
+Electron paints an opaque background, so there is no native way to make the
+editor translucent — it takes an extension that patches the app shell.
+`-Vibrancy` installs [Vibrancy Continued](https://open-vsx.org/extension/illixion/vscode-vibrancy-continued)
+and writes its settings (`acrylic`, so the background blurs and the text stays
+solid, matching the terminal).
+
+One step stays manual, because only the extension can patch the app:
+`Ctrl+Shift+P` → **Enable Vibrancy**. Two consequences worth knowing before
+running it:
+
+- the editor then reports a **corrupt installation** — that is the patch, not damage
+- **every editor update undoes it**, so the command has to be run again
+
+`Disable Vibrancy` reverts it. The alternative without any patching is
+[GlassIt](https://open-vsx.org/extension/s-nlf-fh/glassit), which sets a window
+alpha instead: no warnings, but it fades the text along with the background and
+there is no blur.
 
 ## Windows theme underneath
 
