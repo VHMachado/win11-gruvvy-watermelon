@@ -17,7 +17,8 @@
   --gw-line: #8EB5AA;
   --gw-accent: #4FB094;
   --gw-text: #DFECE8;
-  --gw-muted: #5C7F76;
+  --gw-dim: #8EB5AA;   /* inactive tab labels: 6.78:1 on bg0, muted was 3.45:1 */
+  --gw-muted: #5C7F76; /* separators and disabled chrome only, never text */
 }
 
 /* window + tab strip */
@@ -34,7 +35,17 @@
   background-color: var(--gw-bg2) !important;
 }
 .tab-label { color: var(--gw-text) !important; }
-.tabbrowser-tab:not([selected]) .tab-label { color: var(--gw-muted) !important; }
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--gw-dim) !important; }
+
+/* vertical tabs live in the sidebar, with their own label node */
+#tabbrowser-tabs[orient="vertical"] .tab-label,
+#vertical-tabs .tab-label {
+  color: var(--gw-dim) !important;
+}
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-label,
+#vertical-tabs .tabbrowser-tab[selected] .tab-label {
+  color: var(--gw-text) !important;
+}
 
 /* toolbars */
 #nav-bar, #PersonalToolbar, #toolbar-menubar {
