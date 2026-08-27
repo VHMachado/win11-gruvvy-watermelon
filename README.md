@@ -54,6 +54,7 @@ pack's compiled bundle, and that one keeps a `.orig` next to it.
 | font | `scripts/install-font.ps1` (Cascadia Mono, machine-wide) |
 | CPU temperature | `scripts/cpu-temp.ps1`, called by the bar through `shellExec` |
 | editor | `vscode/gruvvy-watermelon/`, installed by `scripts/install-vscode-theme.ps1` |
+| browser | `firefox/`, installed by `scripts/install-firefox-theme.ps1` |
 
 ## Requirements
 
@@ -178,6 +179,33 @@ intact.
 [GlassIt](https://open-vsx.org/extension/s-nlf-fh/glassit), which sets a window
 alpha instead: no warnings, but it fades the text along with the background and
 there is no blur.
+
+## Browser theme
+
+`firefox/` dresses Firefox in the same palette, and ships in two pieces because
+Firefox release only keeps **signed** theme XPIs installed:
+
+- `firefox/gruvvy-watermelon/` — a WebExtension theme (toolbar, tabs, popups,
+  sidebar, new tab). The installer packs it into an `.xpi` for AMO upload, for
+  `about:debugging` → *Load Temporary Add-on*, or for Developer Edition /
+  Nightly with `xpinstall.signatures.required = false`.
+- `firefox/userChrome.css` — needs no signature at all, applies straight from
+  the profile, and reaches chrome the theme API has no key for: the find bar,
+  the sidebar splitter, menu separators, tab hover states.
+
+```powershell
+.\scripts\install-firefox-theme.ps1
+.\scripts\install-firefox-theme.ps1 -Uninstall
+```
+
+It writes the stylesheets into **every** profile in `profiles.ini`, not just the
+default, and enables `toolkit.legacyUserProfileCustomizations.stylesheets` via
+`user.js` — which wins over `prefs.js` on every start, so the pref cannot get
+reverted by the browser. Restart Firefox afterwards.
+
+Watch out when editing the installer: PowerShell 5.1's `-Encoding UTF8` writes a
+BOM, and a BOM in `user.js` can make Firefox ignore the first pref. The script
+appends with a BOM-less UTF8 encoder for that reason.
 
 ## Windows theme underneath
 

@@ -1,0 +1,80 @@
+/* Gruvvy Watermelon for Firefox - the parts the theme API cannot reach.
+ *
+ * The WebExtension theme (firefox/gruvvy-watermelon) covers toolbar, tabs and
+ * popups, but a theme XPI has to be signed to stay installed on Firefox
+ * release. This stylesheet needs no signature: it works from the profile, and
+ * it also colors chrome the theme API has no key for (find bar, sidebar
+ * splitter, context menu separators).
+ *
+ * Requires: toolkit.legacyUserProfileCustomizations.stylesheets = true
+ */
+
+:root {
+  --gw-bg0: #1F2727;   /* window frame, sidebar */
+  --gw-bg1: #273030;   /* toolbar, popups */
+  --gw-bg2: #31413D;   /* url bar, hover */
+  --gw-bg3: #33564E;   /* selection */
+  --gw-line: #8EB5AA;
+  --gw-accent: #4FB094;
+  --gw-text: #DFECE8;
+  --gw-muted: #5C7F76;
+}
+
+/* window + tab strip */
+#navigator-toolbox,
+#titlebar,
+.tabbrowser-tab .tab-background {
+  background-color: var(--gw-bg0) !important;
+}
+.tabbrowser-tab[selected] .tab-background {
+  background-color: var(--gw-bg1) !important;
+  border-top: 2px solid var(--gw-accent) !important;
+}
+.tabbrowser-tab:not([selected]):hover .tab-background {
+  background-color: var(--gw-bg2) !important;
+}
+.tab-label { color: var(--gw-text) !important; }
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--gw-muted) !important; }
+
+/* toolbars */
+#nav-bar, #PersonalToolbar, #toolbar-menubar {
+  background-color: var(--gw-bg1) !important;
+  border-top: none !important;
+  box-shadow: none !important;
+}
+
+/* address bar */
+#urlbar-background, #searchbar {
+  background-color: var(--gw-bg2) !important;
+  border-color: var(--gw-bg2) !important;
+}
+#urlbar[focuswithin] > #urlbar-background {
+  border-color: var(--gw-accent) !important;
+}
+.urlbarView-row[selected] > .urlbarView-row-inner,
+.urlbarView-row:hover > .urlbarView-row-inner {
+  background-color: var(--gw-bg3) !important;
+}
+
+/* menus and panels */
+menupopup, panel, .panel-arrowcontent {
+  --panel-background: var(--gw-bg1) !important;
+  --panel-color: var(--gw-text) !important;
+  --panel-border-color: var(--gw-line) !important;
+}
+menuitem:hover, menu:hover, .subviewbutton:hover {
+  background-color: var(--gw-bg3) !important;
+}
+menuseparator { border-color: var(--gw-muted) !important; }
+
+/* sidebar + find bar, both without a theme key */
+#sidebar-box, #sidebar-header {
+  background-color: var(--gw-bg0) !important;
+  color: var(--gw-text) !important;
+}
+#sidebar-splitter { border-color: var(--gw-bg2) !important; }
+findbar {
+  background-color: var(--gw-bg1) !important;
+  color: var(--gw-text) !important;
+  border-top: 1px solid var(--gw-bg2) !important;
+}

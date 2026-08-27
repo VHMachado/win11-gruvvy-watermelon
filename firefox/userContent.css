@@ -1,0 +1,4 @@
+/* Gruvvy Watermelon - built-in pages that render as content, not chrome. */
+@-moz-document url-prefix("about:blank"), url-prefix("about:newtab"), url-prefix("about:home") {
+  :root { background-color: #273030 !important; }
+}

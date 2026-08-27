@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "name": "Gruvvy Watermelon",
+  "version": "1.0.0",
+  "description": "Dark theme matching the gruvvy-watermelon Windows shell.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "gruvvy-watermelon@vhmachado",
+      "strict_min_version": "115.0"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#1F2727",
+      "frame_inactive": "#1F2727",
+      "tab_background_text": "#8EB5AA",
+      "tab_selected": "#273030",
+      "tab_text": "#DFECE8",
+      "tab_line": "#4FB094",
+      "tab_loading": "#4FB094",
+      "toolbar": "#273030",
+      "toolbar_text": "#DFECE8",
+      "toolbar_field": "#31413D",
+      "toolbar_field_text": "#DFECE8",
+      "toolbar_field_border": "#31413D",
+      "toolbar_field_focus": "#31413D",
+      "toolbar_field_border_focus": "#4FB094",
+      "toolbar_field_highlight": "#33564E",
+      "toolbar_field_highlight_text": "#DFECE8",
+      "toolbar_bottom_separator": "#1F2727",
+      "toolbar_top_separator": "#1F2727",
+      "toolbar_vertical_separator": "#5C7F76",
+      "bookmark_text": "#DFECE8",
+      "button_background_hover": "#31413D",
+      "button_background_active": "#33564E",
+      "icons": "#8EB5AA",
+      "icons_attention": "#4FB094",
+      "popup": "#273030",
+      "popup_text": "#DFECE8",
+      "popup_border": "#8EB5AA",
+      "popup_highlight": "#33564E",
+      "popup_highlight_text": "#DFECE8",
+      "sidebar": "#1F2727",
+      "sidebar_text": "#DFECE8",
+      "sidebar_border": "#31413D",
+      "sidebar_highlight": "#4FB094",
+      "sidebar_highlight_text": "#273030",
+      "ntp_background": "#273030",
+      "ntp_text": "#DFECE8",
+      "ntp_card_background": "#31413D",
+      "focus_outline": "#4FB094"
+    },
+    "properties": {
+      "color_scheme": "dark",
+      "content_color_scheme": "dark"
+    }
+  }
+}
