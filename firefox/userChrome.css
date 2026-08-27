@@ -10,10 +10,10 @@
  */
 
 :root {
-  --gw-bg0: #1F2727;   /* window frame, sidebar */
-  --gw-bg1: #273030;   /* toolbar, popups */
-  --gw-bg2: #31413D;   /* url bar, hover */
-  --gw-bg3: #33564E;   /* selection */
+  --gw-bg0: #202020;   /* window frame, sidebar */
+  --gw-bg1: #202020;   /* toolbar, popups */
+  --gw-bg2: #2A2A2A;   /* url bar, hover - neutral, to match the flat base */
+  --gw-bg3: #33564E;   /* selection stays watermelon-tinted */
   --gw-line: #8EB5AA;
   --gw-accent: #4FB094;
   --gw-text: #DFECE8;
