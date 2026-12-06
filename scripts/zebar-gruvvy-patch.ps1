@@ -86,7 +86,7 @@ if (-not $Revert) {
         # animate the workspace chips on switch
         @{ file = $js
            from = 'class:"origin-left transition-colors h-[90%] px-2 py-2 rounded-full overflow-visible hover:bg-gruvvy-watermelon-mint hover:text-gruvvy-watermelon-base border-solid border-t-1 border-transparent inline-flex items-center justify-center",get classList(){return{"text-gruvvy-watermelon-base font-bold bg-gruvvy-watermelon-watermelon":a().isDisplayed,"px-2":n()===tt.icons&&!a().isDisplayed}}'
-           to   = 'class:"origin-left transition-all duration-300 ease-out h-[90%] px-2 py-2 rounded-full overflow-visible hover:bg-gruvvy-watermelon-mint hover:text-gruvvy-watermelon-base border-solid border-t-1 border-transparent inline-flex items-center justify-center",get classList(){return{"text-gruvvy-watermelon-base font-bold bg-gruvvy-watermelon-watermelon scale-110":a().isDisplayed,"opacity-60 scale-95":!a().isDisplayed,"px-2":n()===tt.icons&&!a().isDisplayed}}' },
+           to   = 'class:"origin-left gw-ws h-[90%] px-2 py-2 rounded-full overflow-visible hover:bg-gruvvy-watermelon-mint hover:text-gruvvy-watermelon-base border-solid border-t-1 border-transparent inline-flex items-center justify-center",get classList(){return{"text-gruvvy-watermelon-base font-bold bg-gruvvy-watermelon-watermelon gw-ws-on":a().isDisplayed,"px-2":n()===tt.icons&&!a().isDisplayed}}' },
         # 24h clock (luxon "t" is locale time, i.e. 3:54 PM here)
         @{ file = $js
            from = 'date:{type:"date",formatting:"t"}'
@@ -106,7 +106,11 @@ if (-not $Revert) {
            to   = "`n.border-gruvvy-watermelon-watermelon{border-color:var(--color-gruvvy-watermelon-watermelon)}" +
                   "`n.pill-center{-webkit-text-stroke:${PillStroke}px currentColor}" +
                   # unlayered, so it beats the tailwind text-* utilities
-                  "`n.temp-icon{color:$TempColor}" }
+                  "`n.temp-icon{color:$TempColor}" +
+                  # workspace chips: motion owns `transform` inline, so the switch is
+                  # animated through color and a ring instead of a scale
+                  "`n.gw-ws{transition:background-color .3s cubic-bezier(0,0,.2,1),color .3s cubic-bezier(0,0,.2,1),box-shadow .3s cubic-bezier(0,0,.2,1),opacity .3s cubic-bezier(0,0,.2,1);opacity:.6}" +
+                  "`n.gw-ws-on{opacity:1;box-shadow:0 0 0 2px rgba(128,229,179,.45)}" }
     )
 
     foreach ($e in $edits) {
