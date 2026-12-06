@@ -270,8 +270,18 @@ Written down so nobody re-derives them:
 - **GlazeWM has no title-changed event.** The center pill polls its IPC and only
   emits when the workspace tree actually differs.
 - **`taskbar-start-button-position` is not part of this setup.** The start chip
-  is moved to the middle with a `RenderTransform` on the button itself, and the
-  offset is computed from the screen width at apply time. Single monitor only.
+  is moved to the middle with a `RenderTransform` on the button itself. The
+  offset is not computed at apply time: a style variable captures the bar's live
+  `ActualWidth` (`ActualWidth=>gwBarWidth`) and the transform reads it back as
+  `{{gwBarWidth/2 + 12.5}}`, so it follows a resolution change with no reapply.
+- **GlazeWM's `show_all_in_taskbar: false` does nothing on Windows 11.** It is
+  implemented with `ITaskbarList::DeleteTab`, which the Windows 11 taskbar
+  accepts with `S_OK` and then ignores (verified by calling it directly on a
+  cloaked window - the button stayed). Upstream: glzr-io/glazewm#1394, #880.
+  Per-workspace taskbar isolation needs `hide_method: 'hide'` instead, which
+  removes the window with `ShowWindow(SW_HIDE)` - the taskbar drops hidden
+  windows by itself. Costs a short animation on every workspace switch, and
+  upstream warns of stability issues with some apps.
 
 ## Layout note
 
