@@ -1,4 +1,4 @@
-# Applies a "Gruvvy Watermelon" (Zebar-matching) theme to the
+﻿# Applies a "Gruvvy Watermelon" (Zebar-matching) theme to the
 # Windhawk mod "windows-11-taskbar-styler" by writing its settings directly.
 $ErrorActionPreference = 'Stop'
 
@@ -38,10 +38,6 @@ $iconUri = 'file:///' + ($iconPath -replace '\\', '/')
 # --- tray icon selector, split so the per-icon rules stay readable -------
 $trayIcon = 'SystemTray.OmniButton#ControlCenterButton > Grid > ContentPresenter > ItemsPresenter > StackPanel > ContentPresenter'
 $trayLeaf = ' > SystemTray.IconView > Grid > Grid > SystemTray.TextIconContent > Windows.UI.Xaml.Controls.Grid > SystemTray.AdaptiveTextBlock > Windows.UI.Xaml.Controls.TextBlock'
-
-# how far the start chip travels right to sit in the middle of the bar
-Add-Type -AssemblyName System.Windows.Forms
-$startOffset = [math]::Round([System.Windows.Forms.SystemInformation]::PrimaryMonitorSize.Width / 2 + 12.5, 1)
 
 # --- palette (zebar bar-gruvvy-watermelon) ------------------------------
 $styleConstants = @(
@@ -217,14 +213,25 @@ $controlStyles = @(
     # open windows on the left, start button alone in the middle.
     # Start and the app buttons share one ItemsRepeater, so the only way to
     # split them is to leave Start in the layout and move just its rendering.
-    # ponytail: single monitor only - the offset is half the screen width plus
-    # the gap measured on the pill, recomputed at apply time.
+    # ponytail: single monitor only - the offset is half the captured bar width
+    # plus the gap measured on the pill.
+    # The bar width is captured live instead of measured at apply time, so the
+    # start chip stays centered when the resolution changes without re-running
+    # this script. Same mechanism the mod's own UltraWideFriendly theme uses.
+    @{ t = ':root > ScrollViewer > ScrollContentPresenter > Border > Grid'
+       s = @('ActualWidth=>gwBarWidth') },
+
+    # Capping the app strip at the start chip does not work from here, and both
+    # ways were measured: MaxWidth on the repeater is ignored (pills kept
+    # overflowing past it), and a Clip does cut them off but also swallows the
+    # start chip, because the chip is a child of this same repeater and a
+    # parent's clip applies to the transformed child too.
     @{ t = 'Microsoft.UI.Xaml.Controls.ItemsRepeater#TaskbarFrameRepeater'
        s = @('HorizontalAlignment=Left',
              'Margin=-34,0,0,0') },
 
     @{ t = 'Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=StartButton]'
-       s = @("RenderTransform:=<TranslateTransform X=`"$startOffset`" />") },
+       s = @('RenderTransform:=<TranslateTransform X="{{gwBarWidth/2 + 12.5}}" />') },
 
     # notification badge -> cherry
     @{ t = 'Taskbar.Badge#BadgeControl'
@@ -291,6 +298,8 @@ $metrics = @{
 }
 foreach ($mod in $metrics.Keys) {
     $k = "HKLM:\SOFTWARE\Windhawk\Engine\Mods\$mod"
+    # a mod that is not installed has no Settings key - skip instead of dying
+    if (-not (Test-Path "$k\Settings")) { Write-Output "skip $mod (nao instalado)"; continue }
     foreach ($name in $metrics[$mod].Keys) {
         Set-ItemProperty "$k\Settings" -Name $name -Value $metrics[$mod][$name]
     }

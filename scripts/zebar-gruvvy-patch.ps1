@@ -1,4 +1,4 @@
-# Patches the compiled bar-gruvvy-watermelon pack in place:
+﻿# Patches the compiled bar-gruvvy-watermelon pack in place:
 #   1. weather provider dropped; the temperature slot reads the machine's ACPI
 #      thermal zone through shellExec instead (see cpu-temp.ps1).
 #   2. center pill (focused window title) uses the taskbar start-icon colors,
@@ -71,6 +71,22 @@ if (-not $Revert) {
            to   = 'n.output(a),i??=await s.subscribe(Ge.ALL,o),(()=>{let _prev="";setInterval(async()=>{try{const _d=await d();' +
                   'const _k=JSON.stringify(_d.focusedWorkspace??null);if(_k===_prev)return;_prev=_k;a={...a,..._d};n.output(a)}catch(_e){}},' +
                   "$TitleMs)})();" },
+        # center pill: same marquee as the media player - scroll long titles
+        @{ file = $js
+           from = 'function i1(){const t=_n(),e=Q(()=>t.glazewm?.focusedMonitor.id===t.glazewm?.currentMonitor.id),n=Q(()=>{let r=t.glazewm?.focusedWorkspace.children.find(i=>i.hasFocus);if(!r)return"-";let s=0;for(;r?.type!=="window"&&s<s1;)r=r?.children.find(i=>i.hasFocus),s++;return r?.type==="window"?r.title:"-"});return D(On,{class:"text-ellipsis whitespace-nowrap max-w-[200px] 2xl:max-w-[350px] lg:max-w-[200px]",get children(){var r=r1();return qe(r,n),it(s=>{var i=n(),a={"text-gruvvy-watermelon-muted hover:text-inherit":!e()};return i!==s.e&&tr(r,"title",s.e=i),s.t=$l(r,a,s.t),s},{e:void 0,t:void 0}),r}})}'
+           to   = 'var _gwMq=Ut(`<div class="overflow-clip max-w-[200px] 2xl:max-w-[350px] lg:max-w-[200px] inline-flex justify-start items-center"><span class="whitespace-nowrap absolute opacity-0 pointer-events-none block w-fit">`);function i1(){const t=_n(),e=Q(()=>t.glazewm?.focusedMonitor.id===t.glazewm?.currentMonitor.id),n=Q(()=>{let r=t.glazewm?.focusedWorkspace.children.find(i=>i.hasFocus);if(!r)return"-";let s=0;for(;r?.type!=="window"&&s<s1;)r=r?.children.find(i=>i.hasFocus),s++;return r?.type==="window"?r.title:"-"});const[_md,_smd]=ze(20),[_mr,_smr]=ze(!1);let _mt,_mc,_mo=null;He(Fd(n,c=>{if(!_mt||!_mc||!c){_smd(0),_smr(!1);return}function u(){setTimeout(()=>{_smd(0),_smr(!1),_mt&&_mc&&(_smd(Wv(_mt,_mc)),_smr(Zv(_mt,_mc)))},500)}const d=requestAnimationFrame(()=>{try{u()}catch(f){_smd(0),_smr(!1)}});return _mo||(_mo=new ResizeObserver(()=>{u()})),_mo.observe(_mc),_mo.observe(_mt),u(),Sr(()=>{_mo&&(_mo.disconnect(),_mo=null)}),()=>cancelAnimationFrame(d)}));return D(On,{get children(){var c=_gwMq(),u=c.firstChild;_mc=c,_mt=u;qe(u,n);qe(c,D(It.span,{class:"block w-fit",get animate(){return{x:_mr()&&_mt&&_mc?zv(_mt,_mc):0}},get transition(){return{duration:_mr()?_md():.25,repeat:_mr()?1/0:0,easing:_mr()?"linear":[.32,.72,0,1]}},get children(){return D(Hn,{get when(){return _mr()},get fallback(){return n()},get children(){return[vt(()=>n())," | ",vt(()=>n())]}})}}),null);it(s=>{var i=n(),a={"text-gruvvy-watermelon-muted hover:text-inherit":!e()};return i!==s.e&&tr(c,"title",s.e=i),s.t=$l(c,a,s.t),s},{e:void 0,t:void 0});return c}})}' },
+        # media player: cycle between sessions (whatsapp vs youtube), since
+        # currentSession only ever points at the last one that moved
+        @{ file = $js
+           from = 'function jv(){const t=_n(),[e,n]=ze(20),[r,s]=ze(!1),i=Q(()=>{const c=t.media?.currentSession;if(c)return $v(c)});'
+           to   = 'function jv(){const t=_n(),[e,n]=ze(20),[r,s]=ze(!1),[_sx,_ssx]=ze(null),_sl=Q(()=>t.media?.allSessions??[]),_cs=Q(()=>{const l=_sl();if(!l.length)return t.media?.currentSession;const x=_sx(),f=x==null?null:l.find(z=>z.sessionId===x);return f??t.media?.currentSession??l[0]}),_cy=dir=>{const l=_sl();if(l.length<2)return;const cu=_cs(),at=Math.max(0,l.findIndex(z=>z.sessionId===cu?.sessionId));_ssx(l[(at+dir+l.length)%l.length].sessionId)},i=Q(()=>{const c=_cs();if(c)return $v(c)});' },
+        @{ file = $js
+           from = 'return[D(It.button,{class:"hover:text-gruvvy-watermelon-mint text-2xl origin-left inline-flex items-center mr-2",'
+           to   = 'return[D(Hn,{get when(){return _sl().length>1},get children(){return D(It.button,{class:"hover:text-gruvvy-watermelon-mint origin-left inline-flex items-center mr-1 text-lg",title:"Sessao anterior",onClick:()=>_cy(-1),get children(){return"\u2039"}})}}),D(Hn,{get when(){return _sl().length>1},get children(){return D(It.button,{class:"hover:text-gruvvy-watermelon-mint origin-left inline-flex items-center mr-2 text-lg",title:"Proxima sessao",onClick:()=>_cy(1),get children(){return"\u203a"}})}}),D(It.button,{class:"hover:text-gruvvy-watermelon-mint text-2xl origin-left inline-flex items-center mr-2",' },
+        # animate the workspace chips on switch
+        @{ file = $js
+           from = 'class:"origin-left transition-colors h-[90%] px-2 py-2 rounded-full overflow-visible hover:bg-gruvvy-watermelon-mint hover:text-gruvvy-watermelon-base border-solid border-t-1 border-transparent inline-flex items-center justify-center",get classList(){return{"text-gruvvy-watermelon-base font-bold bg-gruvvy-watermelon-watermelon":a().isDisplayed,"px-2":n()===tt.icons&&!a().isDisplayed}}'
+           to   = 'class:"origin-left transition-all duration-300 ease-out h-[90%] px-2 py-2 rounded-full overflow-visible hover:bg-gruvvy-watermelon-mint hover:text-gruvvy-watermelon-base border-solid border-t-1 border-transparent inline-flex items-center justify-center",get classList(){return{"text-gruvvy-watermelon-base font-bold bg-gruvvy-watermelon-watermelon scale-110":a().isDisplayed,"opacity-60 scale-95":!a().isDisplayed,"px-2":n()===tt.icons&&!a().isDisplayed}}' },
         # 24h clock (luxon "t" is locale time, i.e. 3:54 PM here)
         @{ file = $js
            from = 'date:{type:"date",formatting:"t"}'
