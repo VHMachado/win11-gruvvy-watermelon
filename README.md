@@ -98,6 +98,10 @@ Each script takes parameters instead of needing edits:
 
 `zebar-gruvvy-patch.ps1 -Revert` restores the pack from its `.orig` files.
 
+The Zebar metrics include NVIDIA VRAM used/total in GiB after RAM. The bar queries
+`nvidia-smi` every 10 seconds; if it is unavailable, it displays `--`. This
+metric covers the NVIDIA GPU rather than integrated AMD graphics.
+
 ## Editor theme
 
 `vscode/gruvvy-watermelon/` is a plain color-theme extension — no build step, no

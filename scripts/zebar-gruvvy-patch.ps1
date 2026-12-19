@@ -51,6 +51,13 @@ if (-not $Revert) {
            to   = 'He(di(r.raw,(()=>{const[_ct,_sct]=ze(null);const _rd=async()=>{try{const _o=await ge.shellExec("powershell",[' +
                   $tempArgs + ']);const _v=parseFloat(String(_o?.stdout??"").trim());if(!isNaN(_v))_sct(_v)}catch(_e){}};_rd();' +
                   "setInterval(_rd,$($TempSeconds * 1000));return _ct})()))" },
+        # NVIDIA VRAM: query only the two requested fields, every 10 seconds.
+        @{ file = $js
+           from = 'function Xb(){const t=_n(),e=ci(0),n=ci(0),r=ci(0);'
+           to   = 'function Xb(){const t=_n(),e=ci(0),n=ci(0),r=ci(0);const[_vram,_setVram]=ze(null);let _busy=false;const _readVram=async()=>{if(_busy)return;_busy=true;try{const o=await ge.shellExec("nvidia-smi",["--query-gpu=memory.used,memory.total","--format=csv,noheader,nounits"]);const m=String(o?.stdout??"").trim().split(/\r?\n/)[0].match(/^\s*(\d+)\s*,\s*(\d+)\s*$/);_setVram(m&&+m[2]>0?`${(+m[1]/1024).toFixed(1)}/${(+m[2]/1024).toFixed(1)}G`:null)}catch(_e){_setVram(null)}finally{_busy=false}};_readVram();const _vTimer=setInterval(_readVram,10000);Sr(()=>clearInterval(_vTimer));' },
+        @{ file = $js
+           from = 'vt(()=>Math.round(n.get()).toLocaleString(void 0,{})),"%"]}}),D(ui,{get children(){return[D(Rv,'
+           to   = 'vt(()=>Math.round(n.get()).toLocaleString(void 0,{})),"%"]}}),D(ui,{get children(){return[D(Pv,{class:"w-4 h-4 text-gruvvy-watermelon-lavender"}),"VRAM ",vt(()=>_vram()??"--")]}}),D(ui,{get children(){return[D(Rv,' },
         # drop the temperature color ramp entirely - it was built for weather
         # (topped out at 25C, so any machine reading sat on cherry) and the icon
         # is a fixed color now
@@ -60,7 +67,7 @@ if (-not $Revert) {
         # allow that one command, and nothing else
         @{ file = $pkg
            from = '"shellCommands": []'
-           to   = '"shellCommands": [{ "program": "powershell", "argsRegex": "' + ($tempRegex -replace '\\', '\\' -replace '"', '\"') + '" }]' },
+           to   = '"shellCommands": [{ "program": "powershell", "argsRegex": "' + ($tempRegex -replace '\\', '\\' -replace '"', '\"') + '" }, { "program": "nvidia-smi", "argsRegex": "^--query-gpu=memory[.]used,memory[.]total --format=csv,noheader,nounits$" }]' },
         # GlazeWM has no title-changed event (its event enum stops at
         # workspace_updated), so the center pill only refreshed on focus
         # changes - switching browser tabs left the old title sitting there.
